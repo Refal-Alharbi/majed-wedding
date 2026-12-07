@@ -1,0 +1,394 @@
+<title>ملكة ماجد</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout: ivory hero with the M&H crest and countdown, progress strip, then a filterable grid of preparation cards. Palette taken from the crest: dusty mauve, ivory, sage, lavender, butter yellow */
+:root{
+  --bg:#faf5ef; --surface:#fffdf9; --ink:#4a3342; --muted:#86707d; --line:#e8dcd8;
+  --mauve:#9a6b85; --lavender:#dccbe6; --butter:#f1de9f; --sage:#8fa786;
+  --hero:#f6ede3; --hero-ink:#4a3342;
+  --done:#587650; --done-soft:#e4ecdd;
+  --todo:#9a6b85; --todo-soft:#f3e5ee;
+  --ph:#efe6df;
+  --display:'Amiri','Traditional Arabic',Georgia,serif;
+  --body:'Tajawal','Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1d1520; --surface:#2a1f2d; --ink:#f1e7ec; --muted:#bba5b3; --line:#44344a;
+  --mauve:#d3a2bd; --done:#a9c9a0; --done-soft:#2b3a2a; --todo:#e0b2cb; --todo-soft:#43303d; --ph:#35283a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1d1520; --surface:#2a1f2d; --ink:#f1e7ec; --muted:#bba5b3; --line:#44344a;
+  --mauve:#d3a2bd; --done:#a9c9a0; --done-soft:#2b3a2a; --todo:#e0b2cb; --todo-soft:#43303d; --ph:#35283a; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+*{box-sizing:border-box}
+.wrap{max-width:1040px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* hero (stays ivory in both themes so the crest keeps its own background) */
+.hero{position:relative;overflow:hidden;background:var(--hero);color:var(--hero-ink);border-bottom:1px solid #e4d3cb}
+.hero .wrap{position:relative;z-index:1;padding-block:30px 32px;text-align:center}
+@media (min-width:780px){.hero .wrap{padding-block:34px 36px}}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,46px);line-height:1.2;margin:0;color:#8a5a75;text-wrap:balance}
+
+/* swan and flowers cut from the M&H crest */
+:root{--img-fl:url(data:image/png;base64,__FL__);--img-sw:url(data:image/png;base64,__SW__)}
+.deco{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:bottom;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%),linear-gradient(to left,transparent,#000 12%);
+  mask-image:linear-gradient(to bottom,transparent,#000 14%),linear-gradient(to left,transparent,#000 12%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.deco.fl{left:0;bottom:0;width:clamp(96px,17vw,190px);aspect-ratio:525/384;background-image:var(--img-fl)}
+.deco.sw{right:0;bottom:0;width:clamp(96px,17vw,190px);aspect-ratio:495/354;background-image:var(--img-sw);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%),linear-gradient(to right,transparent,#000 12%);
+  mask-image:linear-gradient(to bottom,transparent,#000 14%),linear-gradient(to right,transparent,#000 12%)}
+.deco.fl2{right:0;top:0;width:clamp(56px,9vw,110px);aspect-ratio:525/384;background-image:var(--img-fl);transform:scale(-1,-1);opacity:.9}
+.orn{display:flex;justify-content:center;margin-top:18px}
+.orn i{display:block;width:84px;aspect-ratio:495/354;background:var(--img-sw) center/contain no-repeat;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 14%);mask-image:linear-gradient(to right,transparent,#000 14%)}
+.date{margin-top:0;color:#7a6472;font-size:15px}
+.count{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.unit{min-width:58px;padding:6px 8px 4px;border-radius:10px;background:#fffdf9;border:1px solid #e4d3cb;color:#4a3342}
+.unit b{display:block;font-family:var(--display);font-size:24px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;color:#8a5a75}
+.unit span{font-size:12px;color:#7a6472}
+.unit.days{min-width:84px;background:#9a6b85;border-color:#9a6b85}
+.unit.days b{font-size:40px;color:#fffdf9}
+.unit.days span{color:#f3e5ee;font-size:13px}
+.sub{margin-top:8px;color:#7a6472;font-size:14px}
+
+/* progress */
+.progress{margin-top:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.progress h2{font-family:var(--display);font-size:22px;margin:0;color:var(--mauve)}
+.bar{flex:1 1 240px;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .6s}
+.pnum{font-variant-numeric:tabular-nums;color:var(--muted);font-size:16px}
+
+/* filters */
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tab{font:inherit;font-size:16px;padding:5px 18px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--mauve);color:#fffdf9;border-color:var(--mauve)}
+.tab:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px;padding-bottom:48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.todo{border-style:dashed;border-color:var(--mauve)}
+.photo{width:100%;flex:none;aspect-ratio:9/16;overflow:hidden;background:var(--ph);display:grid;place-items:center;position:relative;color:var(--muted);font-size:14px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .ph{display:grid;justify-items:center;gap:6px}
+.photo svg{width:34px;height:34px;opacity:.6}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;background:var(--done);color:var(--surface);display:grid;place-items:center}
+.tick svg{width:14px;height:14px}
+.grp{margin:0;display:grid;gap:0}
+.grp h4{margin:6px 0 2px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mauve)}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.grp li:last-child{border-bottom:0}
+.grp .k{flex:0 0 76px;color:var(--muted)}
+.grp .v{flex:1;min-width:0;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none;display:inline-block}
+.card.wide{grid-column:1/-1}
+@media (min-width:680px){.card.wide{flex-direction:row}.card.wide .photo{flex:0 0 34%}.card.wide .body{flex:1;justify-content:center;padding:18px 22px}}
+.body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-family:var(--display);font-size:20px;margin:0;line-height:1.3;color:var(--mauve)}
+.det{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px}
+.det dt{color:var(--muted)}
+.det dd{margin:0}
+.note{margin:0;font-size:15px;color:var(--muted)}
+.subs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.subs li{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:10px;background:var(--todo-soft);font-size:16px}
+.subs li.ok{background:var(--done-soft)}
+.subs .box{width:16px;height:16px;border:2px solid var(--todo);border-radius:5px;flex:none;display:grid;place-items:center}
+.subs li.ok .box{border-color:var(--done);background:var(--done);color:var(--surface)}
+.subs svg{width:11px;height:11px}
+.card.plain .body{padding:16px 18px 20px}
+.tala{display:grid;gap:12px}
+.t-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.t-top .note{flex:1;min-width:0}
+.tcount{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.t-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.t-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--todo-soft);min-width:0}
+.t-row.ok{background:var(--done-soft)}
+.t-box{width:28px;height:28px;border-radius:9px;border:2px solid var(--todo);background:transparent;color:var(--surface);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.t-box.ro{cursor:default}
+.t-row.ok .t-box{background:var(--done);border-color:var(--done)}
+.t-box svg{width:14px;height:14px}
+.t-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.t-tools{display:flex;gap:6px;align-items:center;flex:none}
+.ibtn{min-width:32px;height:32px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-size:13px;position:relative}
+.ibtn svg{width:16px;height:16px}
+.ibtn.confirm{padding:0 10px;color:var(--todo);border-color:var(--todo)}
+.thumbbtn{padding:0;border:0;background:none;cursor:zoom-in;display:block}
+.thumbbtn.full{width:100%;height:100%}
+.thumb{width:36px;height:36px;border-radius:9px;object-fit:cover;display:block;border:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.t-box:focus-visible,.ibtn:focus-visible,.ibtn:focus-within,.thumbbtn:focus-visible,.t-add button:focus-visible,.t-add input:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.t-add{display:flex;gap:8px}
+.t-add input{flex:1;min-width:0;font:inherit;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.t-add button{font:inherit;padding:8px 20px;border-radius:12px;border:0;background:var(--mauve);color:var(--surface);cursor:pointer;font-weight:500}
+.t-msg{font-size:14px;color:var(--todo);min-height:1.2em}
+.lb{position:fixed;inset:0;background:rgba(20,10,20,.82);display:grid;place-items:center;z-index:50;padding:16px;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;border-radius:12px}
+.bar i.full{background:linear-gradient(90deg,var(--sage),var(--butter))}
+.album{margin-top:8px;padding-bottom:56px}
+.album h2{font-family:var(--display);font-size:22px;margin:0;color:var(--mauve)}
+.alb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.addphoto{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:12px;background:var(--mauve);color:var(--surface);font-weight:500;cursor:pointer}
+.addphoto svg{width:18px;height:18px}
+.addphoto:focus-within{outline:3px solid var(--sage);outline-offset:2px}
+.alb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.alb-grid button{padding:0;border:0;background:var(--ph);border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;display:block}
+.alb-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.alb-empty{grid-column:1/-1;color:var(--muted);font-size:15px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media (min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:679px){.card.wide .photo{aspect-ratio:3/4}.card.wide .photo img{object-fit:contain}}
+footer{padding-bottom:40px;color:var(--muted);font-size:15px;text-align:center}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media (max-width:420px){.unit{min-width:54px}}
+</style>
+
+<div id="app" dir="rtl" lang="ar">
+  <header class="hero">
+    <div class="wrap">
+      <h1>ملكة ماجد</h1>
+      <div class="date">الجمعة 1 يناير 2027</div>
+      <div class="count" id="count">
+        <div class="unit days"><b id="d">--</b><span>يوم</span></div>
+        <div class="unit"><b id="h">--</b><span>ساعة</span></div>
+        <div class="unit"><b id="m">--</b><span>دقيقة</span></div>
+        <div class="unit"><b id="s">--</b><span>ثانية</span></div>
+      </div>
+      <div class="sub">باقي على المناسبة</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="progress">
+      <h2>فين وصلنا</h2>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barfill" style="width:0%"></i></div>
+      <span class="pnum" id="pnum"></span>
+    </section>
+
+    <div class="tabs" id="tabs">
+      <button class="tab" data-f="all" aria-pressed="true">الكل</button>
+      <button class="tab" data-f="done" aria-pressed="false">جاهز</button>
+      <button class="tab" data-f="todo" aria-pressed="false">باقي</button>
+    </div>
+
+    <section class="grid" id="grid"></section>
+
+  </main>
+  <div class="lb" id="lb" hidden><img alt=""></div>
+  <footer class="wrap">الله يتمم لكم على خير</footer>
+</div>
+
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
+
+/* ===== عدّل هنا: حالة كل بند ===== */
+var WEDDING=new Date('2027-01-01T18:00:00+03:00');
+
+var DOT={beige:'#d9c4a3',gold:'#c8a23e',mauve:'#b99bd2',yellow:'#f4e4a1'};
+var ITEMS=[
+ {t:'عربية الملكة',s:'done',wide:1,img:'data:image/jpeg;base64,__IMG6__',note:'الصورة للشكل بس، ولون الورود غير.',ph:'صورة العربية',groups:[
+   {h:'التفاصيل',rows:[['الإضافات','تركيب عجلات'],['القماش','بيج',['beige']],['الحروف','عربي ذهبي',['gold']],['الورود','موف وأصفر فاتح',['mauve','yellow']]]},
+   {h:'المواعيد',rows:[['البروفا','يوم 25 ديسمبر'],['التوصيل','على القاعة في نفس اليوم']]}]},
+ {t:'طقم الذهب',s:'done',img:'data:image/jpeg;base64,__IMG3__'},
+ {t:'الدبل',s:'todo',img:''},
+ {t:'العطور',s:'todo',img:''},
+ {t:'علبة المهر',s:'done',img:'data:image/jpeg;base64,__IMG1__'},
+ {t:'الجسيس',s:'todo',img:''},
+ {t:'توزيعات الرجال',s:'done',img:'data:image/jpeg;base64,__IMG2__'},
+ {t:'ضيافة أم العريس',s:'done',img:'data:image/jpeg;base64,__IMG4__'},
+ {t:'توزيعات البنات',s:'done',img:'data:image/jpeg;base64,__IMG5__'},
+ {t:'طلّة ماجد',tala:1}
+];
+/* ================================== */
+
+var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+var CHK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>';
+
+/* ===== طلّة ماجد: تفاعلية (تتخزن مع كل من يفتح الصفحة) ===== */
+var TALA=['غترة','مشلح','جزمة','قلم','كبك'].map(function(n){return {id:null,name:n,done:false,img:''}});
+var DB=null,ASSETS=null,CANWRITE=false,TCOL=null,ARM=null,TMSG='',FILTER='all',LIVE=false;
+var CAMS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+var XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function status(it){
+  if(it.tala){return TALA.length&&TALA.every(function(x){return x.done})?'done':'todo'}
+  return it.s;
+}
+function esc(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML}
+
+function talaHTML(){
+  var done=TALA.filter(function(x){return x.done}).length;
+  var shown=TALA.filter(function(x){return FILTER==='all'||(FILTER==='done')===x.done});
+  var rows=shown.map(function(x){
+    var id=esc(x.id||'');
+    var photo=x.img?'<button class="thumbbtn" data-act="zoom" data-src="/_blob/'+esc(x.img)+'" aria-label="عرض الصورة"><img class="thumb" src="/_blob/'+esc(x.img)+'" alt=""></button>':'';
+    var cam=(CANWRITE&&ASSETS&&x.id)?'<label class="ibtn" title="'+(x.img?'تغيير الصورة':'إرفاق صورة')+'">'+CAMS+'<input class="sr" type="file" accept="image/*" data-id="'+id+'"></label>':'';
+    var del=(CANWRITE&&x.id)?(ARM===x.id?'<button class="ibtn confirm" data-act="del" data-id="'+id+'">تأكيد الحذف</button>':'<button class="ibtn" data-act="del" data-id="'+id+'" title="حذف" aria-label="حذف">'+XS+'</button>'):'';
+    var box=(CANWRITE&&x.id)?'<button class="t-box" data-act="toggle" data-id="'+id+'" aria-pressed="'+(x.done?'true':'false')+'" aria-label="'+esc(x.name)+'">'+(x.done?CHK:'')+'</button>'
+      :'<span class="t-box ro">'+(x.done?CHK:'')+'</span>';
+    return '<li class="t-row'+(x.done?' ok':'')+'">'+box+'<span class="t-name">'+esc(x.name)+'</span><span class="t-tools">'+photo+cam+del+'</span></li>';
+  }).join('');
+  var add=CANWRITE?'<form class="t-add" id="tadd"><input id="tnew" type="text" maxlength="60" placeholder="أضف شي جديد" autocomplete="off"><button type="submit">إضافة</button></form>':'';
+  var hint=CANWRITE?'جبت شي؟ حط عليه صح، وإذا حاب تورينا كشخة العريس ارفق الصورة.':(LIVE?'':'للعرض بس. التعديل لماجد والعائلة اللي عندهم صلاحية.');
+  return '<div class="tala"><div class="t-top"><span class="note">'+hint+'</span><span class="tcount">'+done+' من '+TALA.length+'</span></div>'
+    +(shown.length?'<ul class="t-list">'+rows+'</ul>':'<p class="note">ما فيه شي بعد، أضف أول واحد.</p>')+add+'<div class="t-msg" id="tmsg" role="status">'+esc(TMSG)+'</div></div>';
+}
+
+function render(f){
+  FILTER=f;
+  var keep=document.getElementById('tnew');keep=keep?keep.value:'';
+  var g=document.getElementById('grid'),out='';
+  ITEMS.forEach(function(it){
+    var st=status(it);
+    if(it.tala){if(f==='done'&&!TALA.some(function(x){return x.done}))return;if(f==='todo'&&!TALA.some(function(x){return !x.done}))return}
+    else if(f!=='all'&&f!==st)return;
+    var tickh=st==='done'?'<span class="tick" title="تم" aria-label="تم">'+CHK+'</span>':'';
+    if(it.tala){
+      out+='<article class="card '+st+' wide plain" id="talacard"><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3><span id="talatick">'+tickh+'</span></div>'+talaHTML()+'</div></article>';
+      return;
+    }
+    var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة"><img src="'+it.img+'" alt="'+esc(it.t)+'"></button>':'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
+    var groups=it.groups?it.groups.map(function(g){return '<div class="grp"><h4>'+esc(g.h)+'</h4><ul>'+g.rows.map(function(r){
+      var dots=(r[2]||[]).map(function(c){return '<i class="dot" style="background:'+DOT[c]+'"></i>'}).join('');
+      return '<li><span class="k">'+esc(r[0])+'</span><span class="v">'+dots+esc(r[1])+'</span></li>'}).join('')+'</ul></div>'}).join(''):'';
+    var note=it.note?'<p class="note">'+esc(it.note)+'</p>':'';
+    out+='<article class="card '+st+(it.wide?' wide':'')+'"><div class="photo">'+photo+'</div><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3>'+tickh+'</div>'+groups+note+'</div></article>';
+  });
+  g.innerHTML=out;
+  var ni=document.getElementById('tnew');if(ni&&keep)ni.value=keep;
+}
+
+function refreshTala(){
+  if(FILTER!=='all'){render(FILTER);return}
+  var card=document.getElementById('talacard');if(!card){render(FILTER);return}
+  var keep=document.getElementById('tnew');keep=keep?keep.value:'';
+  var t=card.querySelector('.tala');var tmp=document.createElement('div');tmp.innerHTML=talaHTML();
+  t.replaceWith(tmp.firstChild);
+  var st=status(ITEMS.filter(function(i){return i.tala})[0]);
+  document.getElementById('talatick').innerHTML=st==='done'?'<span class="tick" title="تم" aria-label="تم">'+CHK+'</span>':'';
+  card.className='card '+st+' wide plain';
+  var ni=document.getElementById('tnew');if(ni&&keep)ni.value=keep;
+}
+function msg(t){TMSG=t;var m=document.getElementById('tmsg');if(m)m.textContent=t}
+
+function progress(){
+  var total=0,done=0;
+  ITEMS.forEach(function(it){
+    if(it.tala){total+=TALA.length;done+=TALA.filter(function(x){return x.done}).length}
+    else{total++;if(it.s==='done')done++}
+  });
+  var pct=total?Math.round(done/total*100):0;
+  document.getElementById('barfill').style.width=pct+'%';
+  document.getElementById('bar').setAttribute('aria-valuenow',pct);
+  var pn=document.getElementById('pnum');pn.textContent=pct===100?'كل شي جاهز':done+' من '+total+' ('+pct+'%)';
+  document.getElementById('barfill').classList.toggle('full',pct===100);
+}
+
+function pad(n){return n<10?'0'+n:''+n}
+function tick(){
+  var diff=WEDDING-new Date();
+  if(diff<0)diff=0;
+  var s=Math.floor(diff/1000);
+  document.getElementById('d').textContent=Math.floor(s/86400);
+  document.getElementById('h').textContent=pad(Math.floor(s%86400/3600));
+  document.getElementById('m').textContent=pad(Math.floor(s%3600/60));
+  document.getElementById('s').textContent=pad(s%60);
+}
+
+function save(fn){return fn().catch(function(){msg('ما انحفظ التعديل. تأكد إن عندك صلاحية التعديل وجرب مرة ثانية.');})}
+function find(id){return TALA.filter(function(x){return x.id===id})[0]}
+
+var grid=document.getElementById('grid');
+grid.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var act=b.dataset.act,id=b.dataset.id;
+  if(act==='zoom'){var lb=document.getElementById('lb');lb.querySelector('img').src=b.dataset.src;lb.hidden=false;return}
+  if(!TCOL||!CANWRITE)return;
+  var it=find(id);if(!it)return;
+  if(act==='toggle'){
+    msg('');
+    if(!it.done){
+      var rest=TALA.filter(function(x){return x.id!==id&&!x.done}).length;
+      confetti(rest===0);
+    }
+    save(function(){return TCOL.doc(id).update({done:!it.done})});
+  }
+  if(act==='del'){
+    if(ARM!==id){ARM=id;refreshTala();return}
+    ARM=null;msg('');save(function(){return TCOL.doc(id).delete()});
+  }
+});
+grid.addEventListener('submit',function(e){
+  if(e.target.id!=='tadd')return;e.preventDefault();
+  var inp=document.getElementById('tnew'),name=inp.value.trim();
+  if(!name||!TCOL)return;
+  msg('');inp.value='';
+  save(function(){return TCOL.add({name:name,done:false,img:'',order:Date.now()})});
+});
+grid.addEventListener('change',function(e){
+  var f=e.target;if(f.type!=='file'||!f.files[0]||!ASSETS)return;
+  var id=f.dataset.id,file=f.files[0];
+  msg('جاري رفع الصورة...');
+  ASSETS.upload(file).then(function(r){return TCOL.doc(id).update({img:r.id})}).then(function(){msg('')})
+    .catch(function(){msg('ما انرفعت الصورة. جرب صورة ثانية (jpg أو png).')});
+});
+document.getElementById('lb').addEventListener('click',function(){this.hidden=true});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('lb').hidden=true});
+
+document.getElementById('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.tab');if(!b)return;
+  [].forEach.call(document.querySelectorAll('.tab'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  render(b.dataset.f);
+});
+
+
+/* ===== احتفال ===== */
+function confetti(big){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+  var W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');
+  var cols=['#9a6b85','#8fa786','#f1de9f','#dccbe6','#c8a23e','#b99bd2'];
+  var n=big?170:36,ps=[];
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,s=(big?9:6)+Math.random()*(big?9:5);
+    ps.push({x:W/2+(Math.random()-.5)*(big?W*.5:60),y:big?H*.35:H*.55,vx:Math.cos(a)*s*(big?.9:.6),vy:Math.sin(a)*s-(big?6:5),
+      w:6+Math.random()*6,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:cols[i%cols.length]});
+  }
+  var t0=performance.now(),dur=big?3200:1700;
+  (function f(t){
+    var k=t-t0;x.clearRect(0,0,W,H);
+    ps.forEach(function(p){p.vy+=.22;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      x.save();x.globalAlpha=Math.max(0,1-k/dur);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(k<dur)requestAnimationFrame(f);else c.remove();
+  })(t0);
+}
+
+
+render('all');progress();tick();setInterval(tick,1000);
+
+(async function(){
+  if(!(window.claude&&window.claude.use))return;
+  var u=null;
+  try{u=await claude.use('user')}catch(x){}
+  try{DB=await claude.use('db')}catch(x){}
+  if(!DB)return;
+  try{ASSETS=await claude.use('assets')}catch(x){}
+  var can=null;
+  try{if(u&&u.can)can=await u.can('data.write')}catch(x){}
+  CANWRITE=can!==false;
+  TCOL=DB.collection('tala');
+  var timer=setTimeout(function(){msg('ما قدرنا نوصل للبيانات الحين. حاول بعد شوي.')},10000);
+  TCOL.orderBy('order').onSnapshot(function(s){
+    clearTimeout(timer);
+    TALA=s.docs.map(function(d){var v=d.data()||{};return {id:d.id,name:String(v.name||''),done:!!v.done,img:typeof v.img==='string'?v.img:''}});
+    LIVE=true;if(TMSG.indexOf('ما قدرنا')===0)TMSG='';
+    refreshTala();progress();
+  },function(){clearTimeout(timer);msg('ما قدرنا نقرأ البيانات.')});
+  refreshTala();
+})();
+</script>
