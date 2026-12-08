@@ -131,9 +131,11 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,46px);lin
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
 .dl{display:grid;place-items:center;width:34px;height:34px;border-radius:99px;background:rgba(255,255,255,.88);color:#5a3a4c;border:1px solid rgba(0,0,0,.12);text-decoration:none}
 .dl svg{width:17px;height:17px}
-.photo .dl{position:absolute;bottom:8px;left:8px;z-index:2}
+.photo .dl{position:absolute;top:10px;left:10px;z-index:2;width:auto;height:auto;padding:7px 12px;border-radius:99px;grid-auto-flow:column;gap:6px;font:600 13px/1 inherit;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#fff;color:#5a3a4c}
+.photo .dl svg{width:16px;height:16px;opacity:1}
+.t-tools .dl .dlt{display:none}
 .t-tools .dl{width:32px;height:32px;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
-.lb .dl{position:fixed;top:14px;left:14px;width:44px;height:44px}
+.lb .dl{position:fixed;top:14px;left:14px;width:auto;height:44px;padding:0 16px;grid-auto-flow:column;gap:8px;font:600 15px inherit;font-family:inherit}
 .lb .dl svg{width:22px;height:22px}
 .bar i.full{background:linear-gradient(90deg,var(--sage),var(--butter))}
 .album{margin-top:8px;padding-bottom:56px}
@@ -223,7 +225,7 @@ var XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 
 var DLI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
 function imgSrc(v){return v}
-function dlLink(src,name){return '<a class="dl" href="'+esc(src)+'" download="'+esc(name)+'.jpg" title="تحميل الصورة" aria-label="تحميل الصورة">'+DLI+'</a>'}
+function dlLink(src,name){return '<a class="dl" href="'+esc(src)+'" download="'+esc(name)+'.jpg" title="تحميل الصورة" aria-label="تحميل الصورة">'+DLI+'<span class="dlt">تحميل</span></a>'}
 function status(it){
   if(it.tala){return TALA.length&&TALA.every(function(x){return x.done})?'done':'todo'}
   return it.s;
@@ -316,7 +318,7 @@ var grid=document.getElementById('grid');
 grid.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var act=b.dataset.act,id=b.dataset.id;
-  if(act==='zoom'){var lb=document.getElementById('lb');lb.querySelector('img').src=b.dataset.src;var d=document.getElementById('lbdl');d.href=b.dataset.src;d.innerHTML=DLI;lb.hidden=false;return}
+  if(act==='zoom'){var lb=document.getElementById('lb');lb.querySelector('img').src=b.dataset.src;var d=document.getElementById('lbdl');d.href=b.dataset.src;d.innerHTML=DLI+'<span>تحميل</span>';lb.hidden=false;return}
   if(!TCOL||!CANWRITE)return;
   var it=find(id);if(!it)return;
   if(act==='toggle'){
