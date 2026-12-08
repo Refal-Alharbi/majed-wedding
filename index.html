@@ -382,44 +382,35 @@ function confetti(big){
 
 render('all');progress();tick();setInterval(tick,1000);
 
-/* ===== حفظ محلي على نفس الجهاز (localStorage) ===== */
-(function(){
-  var KEY='malika_tala_v2';
-  var def=[['الثوب',false],['غترة',false],['مشلح',false],['جزمة',false],['قلم',false],['كبك',false]];
-  var list=null;
-  try{list=JSON.parse(localStorage.getItem(KEY)||'null')}catch(x){}
-  if(!Array.isArray(list)){list=def.map(function(d,i){return {id:'d'+i,name:d[0],done:d[1],img:''}})}
-  TALA=list;
-  function persist(){
-    try{localStorage.setItem(KEY,JSON.stringify(TALA))}
-    catch(x){return Promise.reject(x)}
-    refreshTala();progress();
-    return Promise.resolve();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,addDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+var app=initializeApp({
+  apiKey:"AIzaSyCOBiwo7d9J2Wh_2DMl45tqd5CkVWS1GII",
+  authDomain:"majed-wedding.firebaseapp.com",
+  projectId:"majed-wedding",
+  storageBucket:"majed-wedding.firebasestorage.app",
+  messagingSenderId:"865502357174",
+  appId:"1:865502357174:web:35804c8cc24b8679fb6817"
+});
+var db=getFirestore(app),col=collection(db,'tala');
+var DEF=['الثوب','غترة','مشلح','جزمة','قلم','كبك'];
+window.TCOL={
+  add:function(o){return addDoc(col,{name:o.name,done:false,order:Date.now()})},
+  doc:function(id){var r=doc(db,'tala',id);return {update:function(p){return updateDoc(r,p)},delete:function(){return deleteDoc(r)}}}
+};
+var seeded=false;
+var timer=setTimeout(function(){msg('ما قدرنا نوصل للبيانات الحين. حاول بعد شوي.')},10000);
+onSnapshot(query(col,orderBy('order')),function(snap){
+  clearTimeout(timer);
+  if(snap.empty&&!snap.metadata.fromCache){
+    if(!seeded){seeded=true;DEF.forEach(function(n,i){setDoc(doc(db,'tala','d'+i),{name:n,done:false,order:i+1})})}
+    return;
   }
-  TCOL={
-    add:function(o){TALA.push({id:'n'+Date.now(),name:o.name,done:false,img:''});return persist()},
-    doc:function(id){return {
-      update:function(p){var it=find(id);if(!it)return Promise.reject();Object.keys(p).forEach(function(k){it[k]=p[k]});return persist()},
-      delete:function(){TALA=TALA.filter(function(x){return x.id!==id});return persist()}
-    }}
-  };
-  ASSETS={upload:function(file){return new Promise(function(res,rej){
-    var fr=new FileReader();
-    fr.onerror=rej;
-    fr.onload=function(){
-      var im=new Image();
-      im.onerror=rej;
-      im.onload=function(){
-        var M=900,k=Math.min(1,M/Math.max(im.width,im.height));
-        var c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        res({id:c.toDataURL('image/jpeg',.82)});
-      };
-      im.src=fr.result;
-    };
-    fr.readAsDataURL(file);
-  })}};
-  CANWRITE=true;LIVE=true;
+  window.TALA=snap.docs.map(function(d){var v=d.data()||{};return {id:d.id,name:String(v.name||''),done:!!v.done,img:''}});
+  window.CANWRITE=true;window.LIVE=true;
+  if(TMSG.indexOf('ما قدرنا')===0)msg('');
   refreshTala();progress();
-})();
+},function(){clearTimeout(timer);msg('ما قدرنا نقرأ البيانات.')});
 </script>
