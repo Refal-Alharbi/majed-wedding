@@ -245,7 +245,7 @@ function talaHTML(){
     return '<li class="t-row'+(x.done?' ok':'')+'">'+box+'<span class="t-name">'+esc(x.name)+'</span><span class="t-tools">'+photo+cam+del+'</span></li>';
   }).join('');
   var add=CANWRITE?'<form class="t-add" id="tadd"><input id="tnew" type="text" maxlength="60" placeholder="أضف شي جديد" autocomplete="off"><button type="submit">إضافة</button></form>':'';
-  var hint=CANWRITE?'جبت شي؟ حط عليه صح. (التعديلات تنحفظ على جهازك بس.)':'';
+  var hint=CANWRITE?'جبت شي؟ حط عليه صح.':'';
   return '<div class="tala"><div class="t-top"><span class="note">'+hint+'</span><span class="tcount">'+done+' من '+TALA.length+'</span></div>'
     +(shown.length?'<ul class="t-list">'+rows+'</ul>':'<p class="note">ما فيه شي بعد، أضف أول واحد.</p>')+add+'<div class="t-msg" id="tmsg" role="status">'+esc(TMSG)+'</div></div>';
 }
@@ -384,8 +384,8 @@ render('all');progress();tick();setInterval(tick,1000);
 
 /* ===== حفظ محلي على نفس الجهاز (localStorage) ===== */
 (function(){
-  var KEY='malika_tala_v1';
-  var def=[['الثوب',true],['غترة',false],['مشلح',false],['جزمة',false],['قلم',false],['كبك',false]];
+  var KEY='malika_tala_v2';
+  var def=[['الثوب',false],['غترة',false],['مشلح',false],['جزمة',false],['قلم',false],['كبك',false]];
   var list=null;
   try{list=JSON.parse(localStorage.getItem(KEY)||'null')}catch(x){}
   if(!Array.isArray(list)){list=def.map(function(d,i){return {id:'d'+i,name:d[0],done:d[1],img:''}})}
