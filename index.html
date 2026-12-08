@@ -119,6 +119,15 @@ button.s-b{cursor:pointer}
 .s-txt{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.5}
 .here{display:inline-block;margin-inline-end:8px;padding:1px 10px;border-radius:99px;background:var(--mauve);color:var(--surface);font-size:13px;font-weight:700;vertical-align:1px}
 button.s-b:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.photo.stepsbox{display:block;overflow:auto;padding:10px;text-align:start;color:var(--ink);background:var(--ph)}
+.stepsbox .steps{gap:8px}
+.stepsbox .s-sum{font-size:13px;line-height:1.45}
+.stepsbox .s-list{gap:6px}
+.stepsbox .s-b{padding:7px 8px;gap:8px;font-size:12.5px;line-height:1.45;border-radius:10px}
+.stepsbox .s-ico{width:20px;height:20px;border-width:2px}
+.stepsbox .s-ico svg{width:11px;height:11px}
+.stepsbox .dotc{width:8px;height:8px}
+@media (min-width:600px){.stepsbox .s-b{font-size:14px;padding:9px 10px}.stepsbox .s-sum{font-size:15px}.photo.stepsbox{padding:14px}}
 .t-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
 .t-top .note{flex:1;min-width:0}
 .tcount{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
@@ -252,7 +261,7 @@ function stepsHTML(it){
   var rows=it.steps.map(function(s,i){
     var cls=i<c?'ok':(i===c?'cur':'');
     var ico=i<c?CHK:(i===c?'<i class="dotc"></i>':'');
-    var badge=i===c?'<span class="here">وصلنا هنا</span>':'';
+    var badge='';
     var tag=CANWRITE?'button data-act="step" data-id="'+it.id+'" data-i="'+i+'"':'span';
     var end=CANWRITE?'button':'span';
     return '<li class="s-row '+cls+'"><'+tag+' class="s-b"><span class="s-ico">'+ico+'</span><span class="s-txt">'+badge+esc(s[0])+'</span></'+end+'></li>';
@@ -298,7 +307,7 @@ function render(f){
       return;
     }
     if(it.steps){
-      out+='<article class="card '+st+' wide plain" id="sc-'+it.id+'"><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3>'+tickh+'</div>'+stepsHTML(it)+'</div></article>';
+      out+='<article class="card '+st+'" id="sc-'+it.id+'"><div class="photo stepsbox">'+stepsHTML(it)+'</div><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3>'+tickh+'</div></div></article>';
       return;
     }
     var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة"><img src="'+it.img+'" alt="'+esc(it.t)+'"></button>'+dlLink(it.img,it.t):'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
@@ -330,10 +339,9 @@ function refreshSteps(){
     if(!it.steps)return;
     var card=document.getElementById('sc-'+it.id);if(!card){render(FILTER);return}
     var st=status(it);
-    card.className='card '+st+' wide plain';
+    card.className='card '+st;
     card.querySelector('.head').innerHTML='<h3>'+esc(it.t)+'</h3>'+(st==='done'?'<span class="tick" title="تم" aria-label="تم">'+CHK+'</span>':'');
-    var tmp=document.createElement('div');tmp.innerHTML=stepsHTML(it);
-    card.querySelector('.steps').replaceWith(tmp.firstChild);
+    card.querySelector('.stepsbox').innerHTML=stepsHTML(it);
   });
 }
 
