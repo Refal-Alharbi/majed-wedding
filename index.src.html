@@ -298,7 +298,7 @@ function render(f){
       return;
     }
     if(it.steps){
-      out+='<article class="card '+st+' wide plain"><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3>'+tickh+'</div>'+stepsHTML(it)+'</div></article>';
+      out+='<article class="card '+st+' wide plain" id="sc-'+it.id+'"><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3>'+tickh+'</div>'+stepsHTML(it)+'</div></article>';
       return;
     }
     var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة"><img src="'+it.img+'" alt="'+esc(it.t)+'"></button>'+dlLink(it.img,it.t):'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
@@ -324,6 +324,18 @@ function refreshTala(){
   var ni=document.getElementById('tnew');if(ni&&keep)ni.value=keep;
 }
 function msg(t){TMSG=t;var m=document.getElementById('tmsg');if(m)m.textContent=t}
+function refreshSteps(){
+  if(FILTER!=='all'){render(FILTER);return}
+  ITEMS.forEach(function(it){
+    if(!it.steps)return;
+    var card=document.getElementById('sc-'+it.id);if(!card){render(FILTER);return}
+    var st=status(it);
+    card.className='card '+st+' wide plain';
+    card.querySelector('.head').innerHTML='<h3>'+esc(it.t)+'</h3>'+(st==='done'?'<span class="tick" title="تم" aria-label="تم">'+CHK+'</span>':'');
+    var tmp=document.createElement('div');tmp.innerHTML=stepsHTML(it);
+    card.querySelector('.steps').replaceWith(tmp.firstChild);
+  });
+}
 
 function progress(){
   var total=0,done=0;
@@ -450,7 +462,7 @@ window.SETSTEP=function(id,n){return setDoc(doc(db,'steps',id),{cur:n})};
 onSnapshot(collection(db,'steps'),function(snap){
   var m={};snap.docs.forEach(function(d){var v=d.data()||{};if(typeof v.cur==='number')m[d.id]=v.cur});
   window.STEPS=m;window.CANWRITE=true;
-  render(FILTER);progress();
+  refreshSteps();progress();
 },function(){});
 var seeded=false;
 var timer=setTimeout(function(){msg('ما قدرنا نوصل للبيانات الحين. حاول بعد شوي.')},10000);
