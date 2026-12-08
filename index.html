@@ -237,15 +237,15 @@ function talaHTML(){
   var shown=TALA.filter(function(x){return FILTER==='all'||(FILTER==='done')===x.done});
   var rows=shown.map(function(x){
     var id=esc(x.id||'');
-    var photo=x.img?'<button class="thumbbtn" data-act="zoom" data-src="'+esc(x.img)+'" aria-label="عرض الصورة"><img class="thumb" src="'+esc(x.img)+'" alt=""></button>'+dlLink(x.img,x.name):'';
-    var cam=(CANWRITE&&ASSETS&&x.id)?'<label class="ibtn" title="'+(x.img?'تغيير الصورة':'إرفاق صورة')+'">'+CAMS+'<input class="sr" type="file" accept="image/*" data-id="'+id+'"></label>':'';
+    var photo='';
+    var cam='';
     var del=(CANWRITE&&x.id)?(ARM===x.id?'<button class="ibtn confirm" data-act="del" data-id="'+id+'">تأكيد الحذف</button>':'<button class="ibtn" data-act="del" data-id="'+id+'" title="حذف" aria-label="حذف">'+XS+'</button>'):'';
     var box=(CANWRITE&&x.id)?'<button class="t-box" data-act="toggle" data-id="'+id+'" aria-pressed="'+(x.done?'true':'false')+'" aria-label="'+esc(x.name)+'">'+(x.done?CHK:'')+'</button>'
       :'<span class="t-box ro">'+(x.done?CHK:'')+'</span>';
     return '<li class="t-row'+(x.done?' ok':'')+'">'+box+'<span class="t-name">'+esc(x.name)+'</span><span class="t-tools">'+photo+cam+del+'</span></li>';
   }).join('');
   var add=CANWRITE?'<form class="t-add" id="tadd"><input id="tnew" type="text" maxlength="60" placeholder="أضف شي جديد" autocomplete="off"><button type="submit">إضافة</button></form>':'';
-  var hint=CANWRITE?'جبت شي؟ حط عليه صح، وإذا حاب تورينا كشخة العريس ارفق الصورة. (التعديلات تنحفظ على جهازك بس.)':'';
+  var hint=CANWRITE?'جبت شي؟ حط عليه صح. (التعديلات تنحفظ على جهازك بس.)':'';
   return '<div class="tala"><div class="t-top"><span class="note">'+hint+'</span><span class="tcount">'+done+' من '+TALA.length+'</span></div>'
     +(shown.length?'<ul class="t-list">'+rows+'</ul>':'<p class="note">ما فيه شي بعد، أضف أول واحد.</p>')+add+'<div class="t-msg" id="tmsg" role="status">'+esc(TMSG)+'</div></div>';
 }
