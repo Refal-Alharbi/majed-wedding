@@ -129,6 +129,12 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,8vw,46px);lin
 .lb{position:fixed;inset:0;background:rgba(20,10,20,.82);display:grid;place-items:center;z-index:50;padding:16px;cursor:zoom-out}
 .lb[hidden]{display:none}
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
+.dl{display:grid;place-items:center;width:34px;height:34px;border-radius:99px;background:rgba(255,255,255,.88);color:#5a3a4c;border:1px solid rgba(0,0,0,.12);text-decoration:none}
+.dl svg{width:17px;height:17px}
+.photo .dl{position:absolute;bottom:8px;left:8px;z-index:2}
+.t-tools .dl{width:32px;height:32px;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.lb .dl{position:fixed;top:14px;left:14px;width:44px;height:44px}
+.lb .dl svg{width:22px;height:22px}
 .bar i.full{background:linear-gradient(90deg,var(--sage),var(--butter))}
 .album{margin-top:8px;padding-bottom:56px}
 .album h2{font-family:var(--display);font-size:22px;margin:0;color:var(--mauve)}
@@ -179,7 +185,7 @@ footer{padding-bottom:40px;color:var(--muted);font-size:15px;text-align:center}
     <section class="grid" id="grid"></section>
 
   </main>
-  <div class="lb" id="lb" hidden><img alt=""></div>
+  <div class="lb" id="lb" hidden><img alt=""><a class="dl" id="lbdl" download="photo.jpg" title="تحميل الصورة" aria-label="تحميل الصورة"></a></div>
   <footer class="wrap">الله يتمم لكم على خير</footer>
 </div>
 
@@ -215,6 +221,9 @@ var DB=null,ASSETS=null,CANWRITE=false,TCOL=null,ARM=null,TMSG='',FILTER='all',L
 var CAMS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 var XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
+var DLI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+function imgSrc(v){return v}
+function dlLink(src,name){return '<a class="dl" href="'+esc(src)+'" download="'+esc(name)+'.jpg" title="تحميل الصورة" aria-label="تحميل الصورة">'+DLI+'</a>'}
 function status(it){
   if(it.tala){return TALA.length&&TALA.every(function(x){return x.done})?'done':'todo'}
   return it.s;
@@ -226,7 +235,7 @@ function talaHTML(){
   var shown=TALA.filter(function(x){return FILTER==='all'||(FILTER==='done')===x.done});
   var rows=shown.map(function(x){
     var id=esc(x.id||'');
-    var photo=x.img?'<button class="thumbbtn" data-act="zoom" data-src="/_blob/'+esc(x.img)+'" aria-label="عرض الصورة"><img class="thumb" src="/_blob/'+esc(x.img)+'" alt=""></button>':'';
+    var photo=x.img?'<button class="thumbbtn" data-act="zoom" data-src="'+esc(x.img)+'" aria-label="عرض الصورة"><img class="thumb" src="'+esc(x.img)+'" alt=""></button>'+dlLink(x.img,x.name):'';
     var cam=(CANWRITE&&ASSETS&&x.id)?'<label class="ibtn" title="'+(x.img?'تغيير الصورة':'إرفاق صورة')+'">'+CAMS+'<input class="sr" type="file" accept="image/*" data-id="'+id+'"></label>':'';
     var del=(CANWRITE&&x.id)?(ARM===x.id?'<button class="ibtn confirm" data-act="del" data-id="'+id+'">تأكيد الحذف</button>':'<button class="ibtn" data-act="del" data-id="'+id+'" title="حذف" aria-label="حذف">'+XS+'</button>'):'';
     var box=(CANWRITE&&x.id)?'<button class="t-box" data-act="toggle" data-id="'+id+'" aria-pressed="'+(x.done?'true':'false')+'" aria-label="'+esc(x.name)+'">'+(x.done?CHK:'')+'</button>'
@@ -234,7 +243,7 @@ function talaHTML(){
     return '<li class="t-row'+(x.done?' ok':'')+'">'+box+'<span class="t-name">'+esc(x.name)+'</span><span class="t-tools">'+photo+cam+del+'</span></li>';
   }).join('');
   var add=CANWRITE?'<form class="t-add" id="tadd"><input id="tnew" type="text" maxlength="60" placeholder="أضف شي جديد" autocomplete="off"><button type="submit">إضافة</button></form>':'';
-  var hint=CANWRITE?'جبت شي؟ حط عليه صح، وإذا حاب تورينا كشخة العريس ارفق الصورة.':(LIVE?'':'للعرض بس. التعديل لماجد والعائلة اللي عندهم صلاحية.');
+  var hint=CANWRITE?'جبت شي؟ حط عليه صح، وإذا حاب تورينا كشخة العريس ارفق الصورة. (التعديلات تنحفظ على جهازك بس.)':'';
   return '<div class="tala"><div class="t-top"><span class="note">'+hint+'</span><span class="tcount">'+done+' من '+TALA.length+'</span></div>'
     +(shown.length?'<ul class="t-list">'+rows+'</ul>':'<p class="note">ما فيه شي بعد، أضف أول واحد.</p>')+add+'<div class="t-msg" id="tmsg" role="status">'+esc(TMSG)+'</div></div>';
 }
@@ -252,7 +261,7 @@ function render(f){
       out+='<article class="card '+st+' wide plain" id="talacard"><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3><span id="talatick">'+tickh+'</span></div>'+talaHTML()+'</div></article>';
       return;
     }
-    var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة"><img src="'+it.img+'" alt="'+esc(it.t)+'"></button>':'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
+    var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة"><img src="'+it.img+'" alt="'+esc(it.t)+'"></button>'+dlLink(it.img,it.t):'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
     var groups=it.groups?it.groups.map(function(g){return '<div class="grp"><h4>'+esc(g.h)+'</h4><ul>'+g.rows.map(function(r){
       var dots=(r[2]||[]).map(function(c){return '<i class="dot" style="background:'+DOT[c]+'"></i>'}).join('');
       return '<li><span class="k">'+esc(r[0])+'</span><span class="v">'+dots+esc(r[1])+'</span></li>'}).join('')+'</ul></div>'}).join(''):'';
@@ -300,14 +309,14 @@ function tick(){
   document.getElementById('s').textContent=pad(s%60);
 }
 
-function save(fn){return fn().catch(function(){msg('ما انحفظ التعديل. تأكد إن عندك صلاحية التعديل وجرب مرة ثانية.');})}
+function save(fn){return fn().catch(function(){msg('ما انحفظ التعديل. جرب مرة ثانية، أو استخدم صورة أصغر.');})}
 function find(id){return TALA.filter(function(x){return x.id===id})[0]}
 
 var grid=document.getElementById('grid');
 grid.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var act=b.dataset.act,id=b.dataset.id;
-  if(act==='zoom'){var lb=document.getElementById('lb');lb.querySelector('img').src=b.dataset.src;lb.hidden=false;return}
+  if(act==='zoom'){var lb=document.getElementById('lb');lb.querySelector('img').src=b.dataset.src;var d=document.getElementById('lbdl');d.href=b.dataset.src;d.innerHTML=DLI;lb.hidden=false;return}
   if(!TCOL||!CANWRITE)return;
   var it=find(id);if(!it)return;
   if(act==='toggle'){
@@ -337,7 +346,7 @@ grid.addEventListener('change',function(e){
   ASSETS.upload(file).then(function(r){return TCOL.doc(id).update({img:r.id})}).then(function(){msg('')})
     .catch(function(){msg('ما انرفعت الصورة. جرب صورة ثانية (jpg أو png).')});
 });
-document.getElementById('lb').addEventListener('click',function(){this.hidden=true});
+document.getElementById('lb').addEventListener('click',function(e){if(e.target.closest('#lbdl'))return;this.hidden=true});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('lb').hidden=true});
 
 document.getElementById('tabs').addEventListener('click',function(e){
@@ -371,24 +380,44 @@ function confetti(big){
 
 render('all');progress();tick();setInterval(tick,1000);
 
-(async function(){
-  if(!(window.claude&&window.claude.use))return;
-  var u=null;
-  try{u=await claude.use('user')}catch(x){}
-  try{DB=await claude.use('db')}catch(x){}
-  if(!DB)return;
-  try{ASSETS=await claude.use('assets')}catch(x){}
-  var can=null;
-  try{if(u&&u.can)can=await u.can('data.write')}catch(x){}
-  CANWRITE=can!==false;
-  TCOL=DB.collection('tala');
-  var timer=setTimeout(function(){msg('ما قدرنا نوصل للبيانات الحين. حاول بعد شوي.')},10000);
-  TCOL.orderBy('order').onSnapshot(function(s){
-    clearTimeout(timer);
-    TALA=s.docs.map(function(d){var v=d.data()||{};return {id:d.id,name:String(v.name||''),done:!!v.done,img:typeof v.img==='string'?v.img:''}});
-    LIVE=true;if(TMSG.indexOf('ما قدرنا')===0)TMSG='';
+/* ===== حفظ محلي على نفس الجهاز (localStorage) ===== */
+(function(){
+  var KEY='malika_tala_v1';
+  var def=[['الثوب',true],['غترة',false],['مشلح',false],['جزمة',false],['قلم',false],['كبك',false]];
+  var list=null;
+  try{list=JSON.parse(localStorage.getItem(KEY)||'null')}catch(x){}
+  if(!Array.isArray(list)){list=def.map(function(d,i){return {id:'d'+i,name:d[0],done:d[1],img:''}})}
+  TALA=list;
+  function persist(){
+    try{localStorage.setItem(KEY,JSON.stringify(TALA))}
+    catch(x){return Promise.reject(x)}
     refreshTala();progress();
-  },function(){clearTimeout(timer);msg('ما قدرنا نقرأ البيانات.')});
-  refreshTala();
+    return Promise.resolve();
+  }
+  TCOL={
+    add:function(o){TALA.push({id:'n'+Date.now(),name:o.name,done:false,img:''});return persist()},
+    doc:function(id){return {
+      update:function(p){var it=find(id);if(!it)return Promise.reject();Object.keys(p).forEach(function(k){it[k]=p[k]});return persist()},
+      delete:function(){TALA=TALA.filter(function(x){return x.id!==id});return persist()}
+    }}
+  };
+  ASSETS={upload:function(file){return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onerror=rej;
+    fr.onload=function(){
+      var im=new Image();
+      im.onerror=rej;
+      im.onload=function(){
+        var M=900,k=Math.min(1,M/Math.max(im.width,im.height));
+        var c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        res({id:c.toDataURL('image/jpeg',.82)});
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  })}};
+  CANWRITE=true;LIVE=true;
+  refreshTala();progress();
 })();
 </script>
