@@ -145,7 +145,9 @@ button.s-b:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
 .ibtn svg{width:16px;height:16px}
 .ibtn.confirm{padding:0 10px;color:var(--todo);border-color:var(--todo)}
 .thumbbtn{padding:0;border:0;background:none;cursor:zoom-in;display:block}
-.thumbbtn.full{width:100%;height:100%}
+.thumbbtn.full{width:100%;height:100%;position:relative;overflow:hidden}
+.thumbbtn .fbg{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(22px) saturate(1.1);opacity:.9}
+.thumbbtn .fit{position:relative;object-fit:contain}
 .thumb{width:36px;height:36px;border-radius:9px;object-fit:cover;display:block;border:1px solid var(--line)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
 .t-box:focus-visible,.ibtn:focus-visible,.ibtn:focus-within,.thumbbtn:focus-visible,.t-add button:focus-visible,.t-add input:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
@@ -310,7 +312,7 @@ function render(f){
       out+='<article class="card '+st+'" id="sc-'+it.id+'"><div class="photo stepsbox">'+stepsHTML(it)+'</div><div class="body"><div class="head"><h3>'+esc(it.t)+'</h3>'+tickh+'</div></div></article>';
       return;
     }
-    var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة"><img src="'+it.img+'" alt="'+esc(it.t)+'"'+(it.fit?' style="object-fit:contain"':'')+'></button>'+dlLink(it.img,it.t):'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
+    var photo=it.img?'<button class="thumbbtn full" data-act="zoom" data-src="'+it.img+'" aria-label="عرض الصورة">'+(it.fit?'<img class="fbg" src="'+it.img+'" alt="">':'')+'<img src="'+it.img+'" alt="'+esc(it.t)+'"'+(it.fit?' class="fit"':'')+'></button>'+dlLink(it.img,it.t):'<div class="ph">'+CAM+'<span>'+esc(it.ph||'قريب إن شاء الله')+'</span></div>';
     var groups=it.groups?it.groups.map(function(g){return '<div class="grp"><h4>'+esc(g.h)+'</h4><ul>'+g.rows.map(function(r){
       var dots=(r[2]||[]).map(function(c){return '<i class="dot" style="background:'+DOT[c]+'"></i>'}).join('');
       return '<li><span class="k">'+esc(r[0])+'</span><span class="v">'+dots+esc(r[1])+'</span></li>'}).join('')+'</ul></div>'}).join(''):'';
